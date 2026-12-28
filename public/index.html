@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>AI TRINITY — Multi-Agent Debate Platform</title>
+  <meta
+    name="description"
+    content="Orchestrate live, multi-round structured debates between ChatGPT (OpenAI), Gemini (Google), and Claude (Anthropic) with full conversation history, admin controls, and executive summaries."
+  />
+  <meta name="theme-color" content="#F4F2EC" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/css/styles.css?v=2" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sticky Top Header -->
+    <header class="topbar" role="banner">
+      <div class="topbar-inner">
+        <div class="brand-group">
+          <div class="brand-mark" aria-hidden="true">
+            <span class="tri-dot tri-dot-chatgpt"></span>
+            <span class="tri-dot tri-dot-gemini"></span>
+            <span class="tri-dot tri-dot-claude"></span>
+          </div>
+          <div class="brand-text">
+            <h1 class="brand-title">AI TRINITY</h1>
+            <span class="brand-subtitle">Multi-Agent Debate Studio</span>
+          </div>
+        </div>
+
+        <div class="topbar-providers" id="topbarProviders" aria-label="API Provider Status">
+          <!-- Populated dynamically with non-sensitive server-side readiness -->
+        </div>
+
+        <div class="topbar-actions">
+          <button
+            type="button"
+            class="icon-btn"
+            id="btnHistory"
+            aria-label="Open conversation history"
+            title="History"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"></circle>
+              <polyline points="12 7 12 12 15.5 14"></polyline>
+            </svg>
+            <span class="btn-label">History</span>
+          </button>
+
+          <button
+            type="button"
+            class="icon-btn"
+            id="btnSettings"
+            aria-label="Open API status and usage limits"
+            title="Status &amp; Limits"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+            <span class="btn-label">Limits</span>
+          </button>
+
+          <button
+            type="button"
+            class="icon-btn icon-only"
+            id="btnTheme"
+            aria-label="Toggle color theme"
+            title="Toggle theme"
+          >
+            <svg id="iconThemeSun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <svg id="iconThemeMoon" class="hidden" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-container">
+      <!-- Missing Keys Notice (shown only when server reports missing keys) -->
+      <section class="setup-banner hidden" id="setupBanner" role="alert" aria-live="polite">
+        <div class="setup-banner-content">
+          <div class="setup-banner-icon" aria-hidden="true">!</div>
+          <div>
+            <h2 class="setup-banner-title">Server-Side API Credentials Required</h2>
+            <p class="setup-banner-text" id="setupBannerText">
+              Configure your API keys in <code>.env</code> on the server to run genuine multi-agent debates. No responses are simulated.
+            </p>
+          </div>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnOpenSetupGuide">
+          Setup Guide
+        </button>
+      </section>
+
+      <!-- Runtime Alert Toast / Error Banner -->
+      <section class="alert-banner hidden" id="alertBanner" role="alert" aria-live="assertive">
+        <div class="alert-banner-body">
+          <strong id="alertBannerTitle">Notice</strong>
+          <span id="alertBannerMessage"></span>
+        </div>
+        <button type="button" class="alert-close" id="btnCloseAlert" aria-label="Dismiss alert">×</button>
+      </section>
+
+      <!-- Composer & Debate Control Deck -->
+      <section class="control-deck" aria-label="Debate Setup and Admin Controls">
+        <form id="debateForm" class="debate-form" novalidate>
+          <div class="topic-row">
+            <label for="topicInput" class="sr-only">Debate topic or prompt</label>
+            <textarea
+              id="topicInput"
+              class="topic-input"
+              rows="2"
+              maxlength="600"
+              placeholder="Pose a question or proposition for ChatGPT, Gemini, and Claude to debate…"
+            ></textarea>
+          </div>
+
+          <div class="starter-row" id="starterRow" aria-label="Example topics">
+            <span class="starter-label">Try:</span>
+            <button type="button" class="starter-chip" data-topic="Should open-weight frontier AI models be released freely or restricted behind licensing and safety evaluations?">
+              Open-weight AI regulation
+            </button>
+            <button type="button" class="starter-chip" data-topic="For a 10-person engineering team building a SaaS product in 2027, is a modular monolith or microservices the better choice?">
+              Monolith vs. microservices
+            </button>
+            <button type="button" class="starter-chip" data-topic="Will autonomous coding agents reduce total software engineering jobs over the next 5 years, or expand demand for engineers?">
+              Future of software engineers
+            </button>
+          </div>
+
+          <div class="controls-bar">
+            <div class="config-fields">
+              <div class="field-group">
+                <label for="roundsSelect" class="field-label">Rounds</label>
+                <select id="roundsSelect" class="field-select">
+                  <option value="1">1 round (3 turns)</option>
+                  <option value="2">2 rounds (6 turns)</option>
+                  <option value="3" selected>3 rounds (9 turns)</option>
+                  <option value="4">4 rounds (12 turns)</option>
+                  <option value="5">5 rounds (15 turns)</option>
+                  <option value="6">6 rounds (18 turns)</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label for="modeSelect" class="field-label">Style</label>
+                <select id="modeSelect" class="field-select">
+                  <option value="critical_debate" selected>Critical Debate</option>
+                  <option value="socratic_inquiry">Socratic Inquiry</option>
+                  <option value="strategic_council">Strategic Council</option>
+                  <option value="red_team">Red Team Challenge</option>
+                </select>
+              </div>
+
+              <button
+                type="button"
+                class="btn-link"
+                id="btnToggleAdvanced"
+                aria-expanded="false"
+                aria-controls="advancedOptions"
+              >
+                More options
+              </button>
+            </div>
+
+            <div class="admin-controls" role="group" aria-label="Admin conversation controls">
+              <button type="submit" class="btn btn-primary" id="btnStart">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <polygon points="6 4 20 12 6 20 6 4"></polygon>
+                </svg>
+                <span>Start Debate</span>
+              </button>
+
+              <button type="button" class="btn btn-secondary hidden" id="btnPause">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+                  <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+                </svg>
+                <span>Pause</span>
+              </button>
+
+              <button type="button" class="btn btn-primary hidden" id="btnResume">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <polygon points="6 4 20 12 6 20 6 4"></polygon>
+                </svg>
+                <span>Resume</span>
+              </button>
+
+              <button type="button" class="btn btn-danger hidden" id="btnStop">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <rect x="5" y="5" width="14" height="14" rx="2"></rect>
+                </svg>
+                <span>Stop</span>
+              </button>
+
+              <button type="button" class="btn btn-secondary hidden" id="btnSummarize">
+                <span>Summarize</span>
+              </button>
+
+              <button type="button" class="btn btn-ghost hidden" id="btnNewDebate">
+                <span>New</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="advanced-options hidden" id="advancedOptions">
+            <div class="advanced-grid">
+              <div class="field-block">
+                <label for="contextInput" class="field-label">Additional context / constraints (optional)</label>
+                <textarea
+                  id="contextInput"
+                  class="context-input"
+                  rows="2"
+                  maxlength="2000"
+                  placeholder="Add framing, target audience, constraints, or source assumptions all three AIs should respect."
+                ></textarea>
+              </div>
+              <div class="advanced-side">
+                <div class="field-group full">
+                  <label for="maxTokensSelect" class="field-label">Max tokens per turn</label>
+                  <select id="maxTokensSelect" class="field-select">
+                    <option value="450">450 (concise)</option>
+                    <option value="700" selected>700 (balanced)</option>
+                    <option value="1100">1,100 (deep)</option>
+                    <option value="1600">1,600 (extended)</option>
+                  </select>
+                </div>
+                <div class="field-group full">
+                  <label for="summaryAgentSelect" class="field-label">Summary synthesizer</label>
+                  <select id="summaryAgentSelect" class="field-select">
+                    <option value="auto" selected>Auto (Claude → ChatGPT → Gemini)</option>
+                    <option value="claude">Claude (Anthropic)</option>
+                    <option value="chatgpt">ChatGPT (OpenAI)</option>
+                    <option value="gemini">Gemini (Google)</option>
+                  </select>
+                </div>
+                <label class="checkbox-label">
+                  <input type="checkbox" id="autoSummarizeCheck" checked />
+                  <span>Auto-generate summary after final round</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </form>
+
+        <!-- Active Debate Metadata & Rotation Strip -->
+        <div class="rotation-strip" id="rotationStrip">
+          <div class="rotation-sequence" aria-label="Turn rotation order">
+            <div class="rotation-node" data-agent="chatgpt" id="rotNodeChatgpt">
+              <span class="rot-index">01</span>
+              <span class="rot-dot dot-chatgpt"></span>
+              <span class="rot-name">ChatGPT</span>
+            </div>
+            <span class="rot-arrow" aria-hidden="true">→</span>
+            <div class="rotation-node" data-agent="gemini" id="rotNodeGemini">
+              <span class="rot-index">02</span>
+              <span class="rot-dot dot-gemini"></span>
+              <span class="rot-name">Gemini</span>
+            </div>
+            <span class="rot-arrow" aria-hidden="true">→</span>
+            <div class="rotation-node" data-agent="claude" id="rotNodeClaude">
+              <span class="rot-index">03</span>
+              <span class="rot-dot dot-claude"></span>
+              <span class="rot-name">Claude</span>
+            </div>
+          </div>
+
+          <div class="progress-meta">
+            <span class="session-badge status-idle" id="sessionStatusBadge">Ready</span>
+            <span class="mono-stat" id="progressText">Round 0 / 3 · Turn 0 / 9</span>
+            <span class="meta-sep" aria-hidden="true">·</span>
+            <span class="mono-stat" id="sessionTokensText">0 tokens</span>
+          </div>
+
+          <progress class="progress-track-bar" id="progressFill" max="100" value="0" aria-label="Debate progress"></progress>
+        </div>
+      </section>
+
+      <!-- Active Topic Display (shown when a conversation is loaded) -->
+      <section class="active-topic-card hidden" id="activeTopicCard">
+        <div class="active-topic-label">Current Debate Topic</div>
+        <h2 class="active-topic-title" id="activeTopicTitle"></h2>
+        <p class="active-topic-context hidden" id="activeTopicContext"></p>
+      </section>
+
+      <!-- Mobile & Desktop View Switcher -->
+      <nav class="view-toolbar" aria-label="Panel view options">
+        <div class="mobile-tabs" role="tablist" aria-label="Select AI panel">
+          <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-view="split" id="tabSplit">
+            <span class="tab-label-long">All Panels</span>
+            <span class="tab-label-short">All</span>
+          </button>
+          <button type="button" class="tab-btn tab-chatgpt" role="tab" aria-selected="false" data-view="chatgpt" id="tabChatgpt">
+            ChatGPT
+          </button>
+          <button type="button" class="tab-btn tab-gemini" role="tab" aria-selected="false" data-view="gemini" id="tabGemini">
+            Gemini
+          </button>
+          <button type="button" class="tab-btn tab-claude" role="tab" aria-selected="false" data-view="claude" id="tabClaude">
+            Claude
+          </button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-view="timeline" id="tabTimeline">
+            Timeline
+          </button>
+        </div>
+
+        <div class="desktop-view-meta">
+          <button type="button" class="btn-export hidden" id="btnJumpSummary">
+            Jump to Summary
+          </button>
+          <button type="button" class="btn-export hidden" id="btnExportMd">
+            Export .md
+          </button>
+        </div>
+      </nav>
+
+      <!-- Main Stage: 3 Visually Distinct AI Panels -->
+      <section class="panels-stage view-split" id="panelsStage" aria-label="AI Agent Debate Panels">
+        <!-- Panel 1: ChatGPT (OpenAI) -->
+        <article class="agent-panel panel-chatgpt" data-agent="chatgpt" id="panelChatgpt">
+          <header class="panel-header">
+            <div class="agent-identity">
+              <div class="agent-avatar avatar-chatgpt" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </div>
+              <div>
+                <h2 class="agent-name">ChatGPT</h2>
+                <p class="agent-meta">OpenAI · Analytical Strategist</p>
+              </div>
+            </div>
+            <div class="panel-status-wrap">
+              <span class="agent-status-pill" id="statusChatgpt">Standby</span>
+            </div>
+          </header>
+          <div class="panel-subbar">
+            <span class="mono-micro" id="modelChatgpt">—</span>
+            <span class="mono-micro" id="statsChatgpt">0 turns · 0 tok</span>
+          </div>
+          <div class="panel-body" id="bodyChatgpt" aria-live="polite">
+            <div class="panel-empty">
+              <p class="empty-title">Opens every round</p>
+              <p class="empty-desc">Frames core assumptions, operational trade-offs, and structured theses for Gemini and Claude to challenge.</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Panel 2: Gemini (Google) -->
+        <article class="agent-panel panel-gemini" data-agent="gemini" id="panelGemini">
+          <header class="panel-header">
+            <div class="agent-identity">
+              <div class="agent-avatar avatar-gemini" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6z"></path>
+                </svg>
+              </div>
+              <div>
+                <h2 class="agent-name">Gemini</h2>
+                <p class="agent-meta">Google · Systems Thinker</p>
+              </div>
+            </div>
+            <div class="panel-status-wrap">
+              <span class="agent-status-pill" id="statusGemini">Standby</span>
+            </div>
+          </header>
+          <div class="panel-subbar">
+            <span class="mono-micro" id="modelGemini">—</span>
+            <span class="mono-micro" id="statsGemini">0 turns · 0 tok</span>
+          </div>
+          <div class="panel-body" id="bodyGemini" aria-live="polite">
+            <div class="panel-empty">
+              <p class="empty-title">Responds second each round</p>
+              <p class="empty-desc">Examines second-order effects, technical constraints, and broader patterns across ChatGPT’s and Claude’s arguments.</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Panel 3: Claude (Anthropic) -->
+        <article class="agent-panel panel-claude" data-agent="claude" id="panelClaude">
+          <header class="panel-header">
+            <div class="agent-identity">
+              <div class="agent-avatar avatar-claude" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"></path>
+                </svg>
+              </div>
+              <div>
+                <h2 class="agent-name">Claude</h2>
+                <p class="agent-meta">Anthropic · Nuanced Critic</p>
+              </div>
+            </div>
+            <div class="panel-status-wrap">
+              <span class="agent-status-pill" id="statusClaude">Standby</span>
+            </div>
+          </header>
+          <div class="panel-subbar">
+            <span class="mono-micro" id="modelClaude">—</span>
+            <span class="mono-micro" id="statsClaude">0 turns · 0 tok</span>
+          </div>
+          <div class="panel-body" id="bodyClaude" aria-live="polite">
+            <div class="panel-empty">
+              <p class="empty-title">Closes every round</p>
+              <p class="empty-desc">Stress-tests hidden premises, ethical edge cases, and premature consensus with direct counter-arguments.</p>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Interleaved Unified Timeline View -->
+      <section class="timeline-stage hidden" id="timelineStage" aria-label="Unified chronological transcript">
+        <div class="timeline-empty" id="timelineEmpty">
+          <p class="empty-title">Chronological debate feed</p>
+          <p class="empty-desc">Every turn across ChatGPT → Gemini → Claude will appear here in exact speaking order.</p>
+        </div>
+        <div class="timeline-list" id="timelineList"></div>
+      </section>
+
+      <!-- Final Discussion Summary Panel -->
+      <section class="summary-section hidden" id="summarySection" aria-label="Final discussion summary">
+        <div class="summary-card">
+          <header class="summary-header">
+            <div>
+              <div class="summary-kicker">Final Discussion Summary</div>
+              <h2 class="summary-title">Executive Synthesis</h2>
+              <p class="summary-meta" id="summaryMeta"></p>
+            </div>
+            <div class="summary-actions">
+              <button type="button" class="btn btn-secondary btn-sm" id="btnCopySummary">
+                Copy Markdown
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnDownloadJson">
+                Export JSON
+              </button>
+            </div>
+          </header>
+          <div class="summary-body markdown-body" id="summaryBody"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <div class="footer-inner">
+        <span>AI TRINITY · Server-side API orchestration · Zero keys in client</span>
+        <span id="footerUsageText" class="mono-micro">Daily usage: 0 req · 0 tokens</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Slide-over History Drawer -->
+  <div class="drawer-backdrop hidden" id="historyBackdrop"></div>
+  <aside class="drawer hidden" id="historyDrawer" aria-label="Conversation history" role="dialog" aria-modal="true">
+    <div class="drawer-header">
+      <div>
+        <h2 class="drawer-title">Conversation History</h2>
+        <p class="drawer-subtitle">Saved locally on the server</p>
+      </div>
+      <button type="button" class="icon-btn icon-only" id="btnCloseHistory" aria-label="Close history drawer">×</button>
+    </div>
+    <div class="drawer-search-wrap">
+      <label for="historySearch" class="sr-only">Filter conversations</label>
+      <input type="search" id="historySearch" class="search-input" placeholder="Search past debate topics…" />
+    </div>
+    <div class="drawer-list" id="historyList"></div>
+  </aside>
+
+  <!-- Settings, Provider Status & Usage Limits Modal -->
+  <div class="modal-backdrop hidden" id="settingsBackdrop"></div>
+  <div class="modal hidden" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-header">
+      <div>
+        <h2 class="modal-title" id="settingsModalTitle">Provider Status &amp; Usage Limits</h2>
+        <p class="modal-subtitle">API keys remain strictly server-side in <code>.env</code>.</p>
+      </div>
+      <button type="button" class="icon-btn icon-only" id="btnCloseSettings" aria-label="Close settings modal">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-section">
+        <h3 class="modal-section-title">API Credential Readiness</h3>
+        <div class="provider-status-list" id="modalProviderList"></div>
+      </div>
+
+      <div class="modal-section">
+        <h3 class="modal-section-title">Daily Usage Caps (UTC)</h3>
+        <div class="usage-meters" id="modalUsageMeters"></div>
+      </div>
+
+      <div class="modal-section hidden" id="adminTokenSection">
+        <h3 class="modal-section-title">Admin Access Token</h3>
+        <p class="modal-hint">This server has <code>ADMIN_TOKEN</code> enabled. Enter it below to unlock debate controls (stored only in this tab’s <code>sessionStorage</code>).</p>
+        <div class="token-row">
+          <input type="password" id="adminTokenInput" class="search-input" placeholder="Enter ADMIN_TOKEN" autocomplete="off" />
+          <button type="button" class="btn btn-primary btn-sm" id="btnSaveAdminToken">Save</button>
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <h3 class="modal-section-title">Quick Server Configuration</h3>
+        <pre class="code-block"><code>cp .env.example .env
+# Add your real server-side keys:
+OPENAI_API_KEY=sk-...
+GEMINI_API_KEY=AIza...
+ANTHROPIC_API_KEY=sk-ant-...
+
+# Restart server:
+npm start</code></pre>
+        <p class="modal-hint">No simulated or mock responses are built into the app. Each provider call goes directly from Node.js to the official OpenAI, Google Gemini, or Anthropic REST API.</p>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/js/app.js?v=2"></script>
+</body>
+</html>
